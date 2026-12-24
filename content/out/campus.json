@@ -1,8 +1,11 @@
 {
-  "version": "2026-12-24T00:00:00Z",
+  "version": "2026-12-24T19:49:00+05:00",
   "campus": {
     "name": "University of Agriculture Faisalabad",
-    "center": [73.0679, 31.4296],
+    "center": [
+      73.0679,
+      31.4304
+    ],
     "zoom": 17,
     "imageBase": "https://pub-d6823019c3094e3faf116068784aec7b.r2.dev/"
   },
@@ -11,10 +14,181 @@
       "id": "cs-1",
       "name": "CS Department",
       "type": "main",
-      "gps": [73.0679, 31.429631],
+      "gps": [
+        73.0679,
+        31.429631
+      ],
       "image": "cs-1.jpg",
       "panOffset": 0,
-      "links": []
+      "links": [
+        "cs-walkway-2"
+      ]
+    },
+    {
+      "id": "cs-walkway-2",
+      "name": "CS Walkway",
+      "type": "walkway",
+      "gps": [
+        73.067928,
+        31.429861
+      ],
+      "image": "cs-walkway-2.jpg",
+      "panOffset": 0,
+      "links": [
+        "cs-1",
+        "cs-motorcycle-stand-3",
+        "motorpool-biochem-12"
+      ]
+    },
+    {
+      "id": "cs-motorcycle-stand-3",
+      "name": "CS Motorcycle Stand",
+      "type": "walkway",
+      "gps": [
+        73.067292,
+        31.429808
+      ],
+      "image": "cs-motorcycle-stand-3.jpg",
+      "panOffset": 0,
+      "links": [
+        "cs-walkway-2",
+        "cs-it-golchakkar-4"
+      ]
+    },
+    {
+      "id": "cs-it-golchakkar-4",
+      "name": "CS-IT Gol Chakkar",
+      "type": "walkway",
+      "gps": [
+        73.066575,
+        31.429348
+      ],
+      "image": "cs-it-golchakkar-4.jpg",
+      "panOffset": 0,
+      "links": [
+        "cs-motorcycle-stand-3",
+        "it-5"
+      ]
+    },
+    {
+      "id": "it-5",
+      "name": "IT Department",
+      "type": "main",
+      "gps": [
+        73.066547,
+        31.429542
+      ],
+      "image": "it-5.jpg",
+      "panOffset": 0,
+      "links": [
+        "cs-it-golchakkar-4",
+        "it-hallw-walkway-6"
+      ]
+    },
+    {
+      "id": "it-hallw-walkway-6",
+      "name": "IT-Hall Warden Walkway",
+      "type": "walkway",
+      "gps": [
+        73.066589,
+        31.4307
+      ],
+      "image": "it-hallw-walkway-6.jpg",
+      "panOffset": 0,
+      "links": [
+        "it-5",
+        "hall-warden-7"
+      ]
+    },
+    {
+      "id": "hall-warden-7",
+      "name": "Hall Warden",
+      "type": "main",
+      "gps": [
+        73.066725,
+        31.431475
+      ],
+      "image": "hall-warden-7.jpg",
+      "panOffset": 0,
+      "links": [
+        "it-hallw-walkway-6",
+        "is-left-8"
+      ]
+    },
+    {
+      "id": "is-left-8",
+      "name": "IS Left",
+      "type": "walkway",
+      "gps": [
+        73.067414,
+        31.431417
+      ],
+      "image": "is-left-8.jpg",
+      "panOffset": 0,
+      "links": [
+        "hall-warden-7",
+        "is-right-9"
+      ]
+    },
+    {
+      "id": "is-right-9",
+      "name": "IS Right",
+      "type": "walkway",
+      "gps": [
+        73.067419,
+        31.431039
+      ],
+      "image": "is-right-9.jpg",
+      "panOffset": 0,
+      "links": [
+        "is-left-8",
+        "dsa-10"
+      ]
+    },
+    {
+      "id": "dsa-10",
+      "name": "DSA",
+      "type": "main",
+      "gps": [
+        73.069133,
+        31.43135
+      ],
+      "image": "dsa-10.jpg",
+      "panOffset": 0,
+      "links": [
+        "is-right-9",
+        "dsa-cs-walkway-11"
+      ]
+    },
+    {
+      "id": "dsa-cs-walkway-11",
+      "name": "DSA-CS Walkway",
+      "type": "walkway",
+      "gps": [
+        73.068389,
+        31.430381
+      ],
+      "image": "dsa-cs-walkway-11.jpg",
+      "panOffset": 0,
+      "links": [
+        "dsa-10",
+        "motorpool-biochem-12"
+      ]
+    },
+    {
+      "id": "motorpool-biochem-12",
+      "name": "Motorpool-Biochem",
+      "type": "walkway",
+      "gps": [
+        73.068711,
+        31.430603
+      ],
+      "image": "motorpool-biochem-12.jpg",
+      "panOffset": 0,
+      "links": [
+        "dsa-cs-walkway-11",
+        "cs-walkway-2"
+      ]
     }
   ]
 }
