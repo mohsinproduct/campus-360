@@ -1,0 +1,20 @@
+{
+  "version": "2026-12-24T00:00:00Z",
+  "campus": {
+    "name": "University of Agriculture Faisalabad",
+    "center": [73.0679, 31.4296],
+    "zoom": 17,
+    "imageBase": "https://pub-d6823019c3094e3faf116068784aec7b.r2.dev/"
+  },
+  "nodes": [
+    {
+      "id": "cs-1",
+      "name": "CS Department",
+      "type": "main",
+      "gps": [73.0679, 31.429631],
+      "image": "cs-1.jpg",
+      "panOffset": 0,
+      "links": []
+    }
+  ]
+}
