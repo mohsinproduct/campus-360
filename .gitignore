@@ -1,0 +1,7 @@
+node_modules/
+content/raw/*
+content/processed/*
+app/.expo/
+app/android/
+viewer/dist/
+.env

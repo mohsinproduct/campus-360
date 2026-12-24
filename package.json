@@ -1,0 +1,27 @@
+{
+  "name": "campus-360",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+  "setup": "npm install && npm --prefix app install && npm --prefix viewer install",
+  "content:images": "tsx scripts/process-images.ts",
+  "viewer:dev": "npm --prefix viewer run dev",
+  "app:android": "npm --prefix app run android"
+},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mohsinproduct/campus-360.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/mohsinproduct/campus-360/issues"
+  },
+  "homepage": "https://github.com/mohsinproduct/campus-360#readme",
+  "devDependencies": {
+    "sharp": "^0.35.6",
+    "tsx": "^4.23.16"
+  }
+}
