@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "app",
-    "slug": "app",
+    "name": "campus-360",
+    "slug": "campus-360",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "app",
+    "scheme": "campus-360",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.farhannazir.app",
+      "bundleIdentifier": "com.campus360.app",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
@@ -22,7 +22,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.farhannazir.app"
+      "package": "com.campus360.app"
     },
     "web": {
       "output": "server",
@@ -51,7 +51,7 @@
         }
       },
       "eas": {
-        "projectId": "026d5cd5-1616-4ec7-aa16-88a9d5dc6827"
+        "projectId": "95a9aec4-5f19-43de-8449-d5b5f6e5ebb4"
       }
     }
   }
