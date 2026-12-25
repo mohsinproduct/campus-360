@@ -15,8 +15,8 @@
       "name": "CS Department",
       "type": "main",
       "gps": [
-        73.0679,
-        31.429631
+        73.067727,
+        31.429763
       ],
       "image": "cs-1.jpg",
       "panOffset": 0,
@@ -29,8 +29,8 @@
       "name": "CS Walkway",
       "type": "walkway",
       "gps": [
-        73.067928,
-        31.429861
+        73.067563,
+        31.429953
       ],
       "image": "cs-walkway-2.jpg",
       "panOffset": 0,
@@ -45,8 +45,8 @@
       "name": "CS Motorcycle Stand",
       "type": "walkway",
       "gps": [
-        73.067292,
-        31.429808
+        73.067168,
+        31.429726
       ],
       "image": "cs-motorcycle-stand-3.jpg",
       "panOffset": 0,
@@ -75,8 +75,8 @@
       "name": "IT Department",
       "type": "main",
       "gps": [
-        73.066547,
-        31.429542
+        73.066632,
+        31.430107
       ],
       "image": "it-5.jpg",
       "panOffset": 0,
@@ -90,8 +90,8 @@
       "name": "IT-Hall Warden Walkway",
       "type": "walkway",
       "gps": [
-        73.066589,
-        31.4307
+        73.066681,
+        31.430783
       ],
       "image": "it-hallw-walkway-6.jpg",
       "panOffset": 0,
@@ -105,8 +105,8 @@
       "name": "Hall Warden",
       "type": "main",
       "gps": [
-        73.066725,
-        31.431475
+        73.066736,
+        31.431428
       ],
       "image": "hall-warden-7.jpg",
       "panOffset": 0,
@@ -120,8 +120,8 @@
       "name": "IS Left",
       "type": "walkway",
       "gps": [
-        73.067414,
-        31.431417
+        73.067427,
+        31.431389
       ],
       "image": "is-left-8.jpg",
       "panOffset": 0,
@@ -135,8 +135,8 @@
       "name": "IS Right",
       "type": "walkway",
       "gps": [
-        73.067419,
-        31.431039
+        73.068081,
+        31.431369
       ],
       "image": "is-right-9.jpg",
       "panOffset": 0,
@@ -150,8 +150,8 @@
       "name": "DSA",
       "type": "main",
       "gps": [
-        73.069133,
-        31.43135
+        73.068811,
+        31.431276
       ],
       "image": "dsa-10.jpg",
       "panOffset": 0,
@@ -165,8 +165,8 @@
       "name": "DSA-CS Walkway",
       "type": "walkway",
       "gps": [
-        73.068389,
-        31.430381
+        73.068749,
+        31.430544
       ],
       "image": "dsa-cs-walkway-11.jpg",
       "panOffset": 0,
@@ -180,8 +180,8 @@
       "name": "Motorpool-Biochem",
       "type": "walkway",
       "gps": [
-        73.068711,
-        31.430603
+        73.068096,
+        31.430176
       ],
       "image": "motorpool-biochem-12.jpg",
       "panOffset": 0,
