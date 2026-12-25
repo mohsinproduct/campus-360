@@ -5,6 +5,12 @@ import '@photo-sphere-viewer/virtual-tour-plugin/index.css'
 import './style.css'
 import campus from '../../content/out/campus.json'
 
+declare global {
+  interface Window {
+    ReactNativeWebView?: { postMessage: (message: string) => void }
+  }
+}
+
 // PUT YOUR OWN ARROWS BLOCK HERE (it replaces the next 3 lines)
 const ARROWS: Record<string, { yaw: number; pitch: number }> = {
   // 'cs-1>cs-2': { yaw: 120, pitch: -15 },
@@ -54,7 +60,9 @@ const viewer = new Viewer({
       renderMode: '2d', // each arrow stays fixed on its spot in the photo
       nodes,
       startNodeId,
-      preload: true, // download neighbouring photos early
+      // Load only the current panorama first. Neighboring full-size images are
+      // several megabytes each and eager preloading makes mobile startup slow.
+      preload: false,
       transitionOptions: { showLoader: false, speed: '40rpm', effect: 'fade', rotation: true },
       arrowStyle: { image: arrowImage, size: { width: 64, height: 36 } },
     }),
@@ -63,6 +71,11 @@ const viewer = new Viewer({
 
 // show an arrow only when the user is looking towards it
 const tour = viewer.getPlugin<VirtualTourPlugin>(VirtualTourPlugin)
+function notifyNodeChanged(nodeId: string | undefined) {
+  if (!nodeId) return
+  window.ReactNativeWebView?.postMessage(JSON.stringify({ type: 'node-changed', nodeId }))
+}
+
 const VIEW_ANGLE = Math.PI / 4 // 45 degrees to each side
 
 // arrows are hidden by style.css; "facing" makes one visible
@@ -78,7 +91,13 @@ function showFacedArrow() {
 }
 
 viewer.addEventListener('render', showFacedArrow)
-tour.addEventListener('node-changed', () => requestAnimationFrame(showFacedArrow))
+tour.addEventListener('node-changed', () => {
+  requestAnimationFrame(() => {
+    showFacedArrow()
+    notifyNodeChanged(tour.getCurrentNode()?.id)
+  })
+})
+requestAnimationFrame(() => notifyNodeChanged(tour.getCurrentNode()?.id ?? startNodeId))
 
 // helper: click on a road, and this prints ready lines for ARROWS
 viewer.addEventListener('click', ({ data }) => {
