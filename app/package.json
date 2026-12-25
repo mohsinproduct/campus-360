@@ -1,6 +1,7 @@
 {
   "name": "campus-360",
   "version": "1.0.0",
+  "type": "module",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo/ui": "~58.2.1",
