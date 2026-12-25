@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "setup": "npm install && npm --prefix app install && npm --prefix viewer install",
+    "setup": "npm install && cd app && npm install && cd ../viewer && npm install",
     "content:images": "tsx scripts/process-images.ts",
     "viewer:dev": "npm --prefix viewer run dev",
     "app:android": "npm --prefix app run android"
