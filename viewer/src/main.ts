@@ -33,6 +33,8 @@ const viewer = new Viewer({
       positionMode: 'gps',
       nodes,
       startNodeId,
+      preload: true, // download neighbouring photos early
+      transitionOptions: { showLoader: false, speed: '40rpm', effect: 'fade', rotation: true },
       arrowStyle: { image: arrowImage, size: { width: 64, height: 64 } },
     }),
   ],
