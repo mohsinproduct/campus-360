@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "campus-360",
-    "slug": "campus-360",
+    "name": "campus360",
+    "slug": "campus360",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "campus-360",
+    "scheme": "campus360",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
@@ -51,7 +51,7 @@
         }
       },
       "eas": {
-        "projectId": "95a9aec4-5f19-43de-8449-d5b5f6e5ebb4"
+        "projectId": "5ea3fc15-23ed-4816-8d86-b9515c06df62"
       }
     }
   }

@@ -1,12 +1,13 @@
 {
-  "name": "campus-360",
+  "name": "campus360",
   "version": "1.0.0",
-  "type": "module",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo/ui": "~58.2.1",
     "@maplibre/maplibre-react-native": "^11.5.2",
     "expo": "~58.1.5",
+    "expo-asset": "~58.0.21",
+    "expo-file-system": "~58.0.18",
     "expo-constants": "~58.0.16",
     "expo-dev-client": "~58.0.23",
     "expo-device": "~58.0.5",

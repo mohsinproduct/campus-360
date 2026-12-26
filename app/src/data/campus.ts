@@ -12,6 +12,14 @@ export type CampusNode = {
   links: string[];
 };
 
-export const useCampus = create<{ nodes: CampusNode[] }>(() => ({
+type CampusState = {
+  nodes: CampusNode[];
+  activeNodeId: string | null;
+  setActiveNodeId: (nodeId: string) => void;
+};
+
+export const useCampus = create<CampusState>((set) => ({
   nodes: raw.nodes as CampusNode[],
+  activeNodeId: null,
+  setActiveNodeId: (nodeId) => set({ activeNodeId: nodeId }),
 }));
