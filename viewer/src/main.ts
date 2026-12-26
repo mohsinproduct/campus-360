@@ -66,6 +66,7 @@ function initializeViewer() {
 const viewer = new Viewer({
   container: document.querySelector<HTMLDivElement>('#app')!,
   navbar: ['caption'],
+  moveSpeed: 2,
   plugins: [
     VirtualTourPlugin.withConfig({
       positionMode: 'manual',
