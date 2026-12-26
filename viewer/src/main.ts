@@ -71,9 +71,8 @@ const viewer = new Viewer({
       renderMode: '2d', // each arrow stays fixed on its spot in the photo
       nodes,
       startNodeId,
-      // Load only the current panorama first. Neighboring full-size images are
-      // several megabytes each and eager preloading makes mobile startup slow.
-      preload: false,
+      // Preload connected panoramas so transitions are fast during the demo.
+      preload: true,
       transitionOptions: { showLoader: false, speed: '40rpm', effect: 'fade', rotation: true },
       arrowStyle: { image: arrowImage, size: { width: 64, height: 36 } },
     }),
