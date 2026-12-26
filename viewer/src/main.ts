@@ -65,6 +65,7 @@ const startNodeId = nodes.some((n) => n.id === asked) ? asked! : 'cs-1'
 function initializeViewer() {
 const viewer = new Viewer({
   container: document.querySelector<HTMLDivElement>('#app')!,
+  navbar: ['caption'],
   plugins: [
     VirtualTourPlugin.withConfig({
       positionMode: 'manual',
