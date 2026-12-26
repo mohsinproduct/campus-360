@@ -1,11 +1,11 @@
-import { getDefaultConfig } from "expo/metro-config";
-import path from "node:path";
+const { getDefaultConfig } = require("expo/metro-config");
+const path = require("path");
 
-const metroConfig = getDefaultConfig(__dirname);
-metroConfig.watchFolders = [
-  ...(metroConfig.watchFolders ?? []),
+const config = getDefaultConfig(__dirname);
+config.watchFolders = [
+  ...(config.watchFolders ?? []),
   path.resolve(__dirname, "../content"),
 ];
-metroConfig.resolver.assetExts = [...new Set([...(metroConfig.resolver.assetExts ?? []), "html"])]
+config.resolver.assetExts = [...new Set([...(config.resolver.assetExts ?? []), "html"])]
 
-export default metroConfig;
+module.exports = config;
