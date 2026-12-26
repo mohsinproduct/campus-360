@@ -8,6 +8,7 @@ import campus from '../../content/out/campus.json'
 declare global {
   interface Window {
     ReactNativeWebView?: { postMessage: (message: string) => void }
+    __CAMPUS_START_NODE__?: string
   }
 }
 
@@ -49,7 +50,7 @@ const chevron = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 56">
 const arrowImage = `data:image/svg+xml,${encodeURIComponent(chevron)}`
 
 // open ?node=<id> if it exists, otherwise cs-1
-const asked = new URLSearchParams(location.search).get('node')
+const asked = new URLSearchParams(location.search).get('node') ?? window.__CAMPUS_START_NODE__
 const startNodeId = nodes.some((n) => n.id === asked) ? asked! : 'cs-1'
 
 const viewer = new Viewer({

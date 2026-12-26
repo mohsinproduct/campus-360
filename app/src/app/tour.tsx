@@ -1,14 +1,11 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 
 import { useCampus } from '@/data/campus';
 
-// A physical Android device can reach the host through adb reverse on localhost.
-// Emulators should override this with EXPO_PUBLIC_VIEWER_URL=http://10.0.2.2:5173.
-const DEFAULT_VIEWER_URL = Platform.select({ android: 'http://127.0.0.1:5173', default: 'http://localhost:5173' });
-const VIEWER_URL = process.env.EXPO_PUBLIC_VIEWER_URL ?? DEFAULT_VIEWER_URL;
+const BUNDLED_VIEWER = require('@/assets/viewer/index.html');
 
 export default function TourScreen() {
   const { node } = useLocalSearchParams<{ node?: string }>();
@@ -21,8 +18,9 @@ export default function TourScreen() {
 
   const startNodeId = nodes.some((spot) => spot.id === node) ? node! : nodes[0]?.id;
   const spot = nodes.find((candidate) => candidate.id === (activeNodeId ?? startNodeId));
-  const viewerSource = useMemo(
-    () => ({ uri: `${VIEWER_URL}/?node=${encodeURIComponent(startNodeId ?? '')}` }),
+  const viewerSource = useMemo(() => ({ uri: 'bundled://viewer/index.html' }), []);
+  const injectedStartNode = useMemo(
+    () => `window.__CAMPUS_START_NODE__ = ${JSON.stringify(startNodeId ?? '')}; true;`,
     [startNodeId],
   );
 
@@ -50,7 +48,8 @@ export default function TourScreen() {
       {!loadError ? (
         <WebView
           key={webViewKey}
-          source={viewerSource}
+          source={BUNDLED_VIEWER}
+          injectedJavaScriptBeforeContentLoaded={injectedStartNode}
           onMessage={handleViewerMessage}
           onLoad={() => {
             setLoadError(false);
