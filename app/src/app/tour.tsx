@@ -25,6 +25,11 @@ export default function TourScreen() {
     () => `window.__CAMPUS_START_NODE__ = ${JSON.stringify(startNodeId ?? '')}; true;`,
     [startNodeId],
   );
+  const viewerDocument = useMemo(() => {
+    if (!viewerHtml) return null;
+    const bootstrap = `<script>${injectedStartNode}</script>`;
+    return viewerHtml.replace('<head>', `<head>${bootstrap}`);
+  }, [viewerHtml, injectedStartNode]);
 
   useEffect(() => {
     let mounted = true;
@@ -74,11 +79,10 @@ export default function TourScreen() {
   return (
     <View style={styles.container}>
       <Stack.Screen options={{ title: spot?.name ?? 'Tour' }} />
-      {!loadError && viewerHtml ? (
+      {!loadError && viewerDocument ? (
         <WebView
           key={webViewKey}
-          source={{ html: viewerHtml, baseUrl: 'http://localhost:5173/' }}
-          injectedJavaScriptBeforeContentLoaded={injectedStartNode}
+          source={{ html: viewerDocument, baseUrl: 'http://localhost:5173/' }}
           originWhitelist={['*']}
           javaScriptEnabled
           domStorageEnabled
