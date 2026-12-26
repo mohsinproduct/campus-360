@@ -1,5 +1,7 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { Asset } from 'expo-asset';
+import * as FileSystem from 'expo-file-system/legacy';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 
@@ -13,16 +15,36 @@ export default function TourScreen() {
   const activeNodeId = useCampus((s) => s.activeNodeId);
   const setActiveNodeId = useCampus((s) => s.setActiveNodeId);
   const [webViewKey, setWebViewKey] = useState(0);
+  const [viewerHtml, setViewerHtml] = useState<string | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [loadErrorMessage, setLoadErrorMessage] = useState('Check your connection and try again.');
 
   const startNodeId = nodes.some((spot) => spot.id === node) ? node! : nodes[0]?.id;
   const spot = nodes.find((candidate) => candidate.id === (activeNodeId ?? startNodeId));
-  const viewerSource = useMemo(() => ({ uri: 'bundled://viewer/index.html' }), []);
   const injectedStartNode = useMemo(
     () => `window.__CAMPUS_START_NODE__ = ${JSON.stringify(startNodeId ?? '')}; true;`,
     [startNodeId],
   );
+
+  useEffect(() => {
+    let mounted = true;
+    Asset.fromModule(BUNDLED_VIEWER)
+      .downloadAsync()
+      .then((asset) => {
+        if (!asset.localUri) throw new Error('Bundled viewer has no local file URI.');
+        return FileSystem.readAsStringAsync(asset.localUri);
+      })
+      .then((html) => {
+        if (mounted) setViewerHtml(html);
+      })
+      .catch((error) => {
+        console.warn('Bundled 360 viewer failed to prepare:', error);
+        if (mounted) setLoadError(true);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const handleViewerMessage = useCallback(
     (message: { nativeEvent: { data: string } }) => {
@@ -30,7 +52,14 @@ export default function TourScreen() {
         const event = JSON.parse(message.nativeEvent.data) as {
           type?: string;
           nodeId?: string;
+          message?: string;
         };
+        if (event.type === 'viewer-error') {
+          console.warn('Bundled 360 viewer error:', event.message);
+          setLoadErrorMessage(event.message || 'The bundled viewer could not render.');
+          setLoadError(true);
+          return;
+        }
         if (event.type !== 'node-changed' || !event.nodeId) return;
         if (nodes.some((candidate) => candidate.id === event.nodeId)) {
           setActiveNodeId(event.nodeId);
@@ -45,23 +74,26 @@ export default function TourScreen() {
   return (
     <View style={styles.container}>
       <Stack.Screen options={{ title: spot?.name ?? 'Tour' }} />
-      {!loadError ? (
+      {!loadError && viewerHtml ? (
         <WebView
           key={webViewKey}
-          source={BUNDLED_VIEWER}
+          source={{ html: viewerHtml, baseUrl: 'http://localhost:5173/' }}
           injectedJavaScriptBeforeContentLoaded={injectedStartNode}
+          originWhitelist={['*']}
+          javaScriptEnabled
+          domStorageEnabled
           onMessage={handleViewerMessage}
           onLoad={() => {
             setLoadError(false);
             setLoadErrorMessage('Check your connection and try again.');
           }}
           onError={({ nativeEvent }) => {
-            console.warn('360 viewer failed to load:', nativeEvent.description, viewerSource.uri);
+            console.warn('360 viewer failed to load:', nativeEvent.description, 'bundled viewer');
             setLoadErrorMessage(nativeEvent.description || 'Unable to reach the 360 viewer.');
             setLoadError(true);
           }}
           onHttpError={({ nativeEvent }) => {
-            console.warn('360 viewer HTTP error:', nativeEvent.statusCode, viewerSource.uri);
+            console.warn('360 viewer HTTP error:', nativeEvent.statusCode, 'bundled viewer');
             setLoadErrorMessage(`Viewer returned HTTP ${nativeEvent.statusCode}.`);
             setLoadError(true);
           }}
@@ -77,6 +109,11 @@ export default function TourScreen() {
           cacheMode="LOAD_DEFAULT"
           style={styles.webView}
         />
+      ) : !loadError ? (
+        <View style={styles.loading}>
+          <ActivityIndicator color="#2563EB" />
+          <Text style={styles.loadingText}>Preparing 360 view…</Text>
+        </View>
       ) : (
         <View style={styles.errorState}>
           <Text style={styles.errorTitle}>Couldn’t load the 360 view</Text>

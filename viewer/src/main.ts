@@ -12,6 +12,15 @@ declare global {
   }
 }
 
+function notifyViewerError(message: string) {
+  window.ReactNativeWebView?.postMessage(JSON.stringify({ type: 'viewer-error', message }))
+}
+
+window.addEventListener('error', (event) => notifyViewerError(event.message || 'Viewer script error'))
+window.addEventListener('unhandledrejection', (event) =>
+  notifyViewerError(String(event.reason ?? 'Viewer promise error')),
+)
+
 // PUT YOUR OWN ARROWS BLOCK HERE (it replaces the next 3 lines)
 const ARROWS: Record<string, { yaw: number; pitch: number }> = {
   // 'cs-1>cs-2': { yaw: 120, pitch: -15 },
@@ -53,6 +62,7 @@ const arrowImage = `data:image/svg+xml,${encodeURIComponent(chevron)}`
 const asked = new URLSearchParams(location.search).get('node') ?? window.__CAMPUS_START_NODE__
 const startNodeId = nodes.some((n) => n.id === asked) ? asked! : 'cs-1'
 
+function initializeViewer() {
 const viewer = new Viewer({
   container: document.querySelector<HTMLDivElement>('#app')!,
   plugins: [
@@ -69,6 +79,8 @@ const viewer = new Viewer({
     }),
   ],
 })
+
+window.ReactNativeWebView?.postMessage(JSON.stringify({ type: 'viewer-ready' }))
 
 // show an arrow only when the user is looking towards it
 const tour = viewer.getPlugin<VirtualTourPlugin>(VirtualTourPlugin)
@@ -108,3 +120,10 @@ viewer.addEventListener('click', ({ data }) => {
     console.log(`'${node!.id}>${link.nodeId}': { yaw: ${deg(data.yaw)}, pitch: ${deg(data.pitch)} },`)
   }
 })
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initializeViewer, { once: true })
+} else {
+  initializeViewer()
+}
