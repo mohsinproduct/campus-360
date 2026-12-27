@@ -1,10 +1,12 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Asset } from 'expo-asset';
 import * as FileSystem from 'expo-file-system/legacy';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { WebView } from 'react-native-webview';
 
+import { TourMiniMap } from '@/components/tour-mini-map';
 import { useCampus } from '@/data/campus';
 
 const BUNDLED_VIEWER = require('@/assets/viewer/index.html');
@@ -20,6 +22,11 @@ export default function TourScreen() {
   const [loadErrorMessage, setLoadErrorMessage] = useState('Check your connection and try again.');
 
   const startNodeId = nodes.some((spot) => spot.id === node) ? node! : nodes[0]?.id;
+  // A new tour starts at the selected spot, not the previous tour's last stop.
+  useLayoutEffect(() => {
+    if (startNodeId) setActiveNodeId(startNodeId);
+  }, [startNodeId, setActiveNodeId]);
+
   const spot = nodes.find((candidate) => candidate.id === (activeNodeId ?? startNodeId));
   const injectedStartNode = useMemo(
     () => `window.__CAMPUS_START_NODE__ = ${JSON.stringify(startNodeId ?? '')}; true;`,
@@ -77,7 +84,7 @@ export default function TourScreen() {
   );
 
   return (
-    <View style={styles.container}>
+    <GestureHandlerRootView style={styles.container}>
       <Stack.Screen options={{ title: spot?.name ?? 'Tour' }} />
       {!loadError && viewerDocument ? (
         <WebView
@@ -138,7 +145,8 @@ export default function TourScreen() {
           </View>
         </View>
       )}
-    </View>
+      {spot && !loadError && <TourMiniMap spot={spot} />}
+    </GestureHandlerRootView>
   );
 }
 
