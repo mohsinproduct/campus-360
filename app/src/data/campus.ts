@@ -2,6 +2,8 @@ import { create } from "zustand";
 
 import raw from "../../../content/out/campus.json";
 
+export const universityName = raw.campus.name;
+
 export type CampusNode = {
   id: string;
   name: string;

@@ -2,6 +2,27 @@ import type { LngLatBounds } from "@maplibre/maplibre-react-native";
 
 import type { CampusNode } from "./campus";
 
+// A tap can hit several dots and labels. MapLibre orders hits by layer, not proximity.
+export function nearestSpotId(
+  nodes: CampusNode[],
+  features: GeoJSON.Feature[],
+  [lng, lat]: [number, number],
+) {
+  const hits = new Set(features.map((feature) => feature.properties?.id));
+  const lngScale = Math.cos((lat * Math.PI) / 180);
+  let nearest: string | undefined;
+  let bestDistance = Infinity;
+  for (const node of nodes) {
+    if (!hits.has(node.id)) continue;
+    const distance = Math.hypot((node.gps[0] - lng) * lngScale, node.gps[1] - lat);
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      nearest = node.id;
+    }
+  }
+  return nearest;
+}
+
 export function toPoints(nodes: CampusNode[]): GeoJSON.FeatureCollection {
   return {
     type: "FeatureCollection",

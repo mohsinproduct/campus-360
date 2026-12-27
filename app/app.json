@@ -33,9 +33,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "backgroundColor": "#092D36",
+          "image": "./assets/brand/campus-pin.png",
+          "imageWidth": 108
         }
       ],
       "@maplibre/maplibre-react-native"

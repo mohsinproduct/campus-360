@@ -2,11 +2,47 @@ html, body, #app {
   margin: 0;
   width: 100%;
   height: 100%;
+  background: #092d36;
+  overflow: hidden;
+  font-family: system-ui, sans-serif;
 }
-/* hidden until the user faces it, so arrows never flash */
+
 .psv-virtual-tour-link {
   visibility: hidden;
+  opacity: 0;
+  transition: opacity 160ms ease, visibility 160ms;
+  filter: drop-shadow(0 4px 6px #06212966);
 }
+
 .psv-virtual-tour-link.facing {
   visibility: visible;
+  opacity: 1;
+}
+
+/* Leave the previous texture visible. Skip the indicator for fast cache hits. */
+#app.moving::after {
+  content: '';
+  position: absolute;
+  z-index: 20;
+  inset: 49% auto auto 50%;
+  width: 22px;
+  height: 22px;
+  margin: -14px;
+  border: 3px solid #ffffff70;
+  border-top-color: #5fe8c1;
+  border-radius: 50%;
+  box-shadow: 0 0 0 8px #092d36cc, inset 0 0 0 14px #092d36cc;
+  pointer-events: none;
+  opacity: 0;
+  animation: spin 900ms linear 200ms infinite;
+}
+
+@keyframes spin {
+  from { opacity: 1; transform: rotate(0); }
+  to { opacity: 1; transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #app.moving::after { opacity: 1; animation: none; }
+  .psv-virtual-tour-link { transition: none; }
 }
