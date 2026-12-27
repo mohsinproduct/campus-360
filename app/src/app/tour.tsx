@@ -1,166 +1,164 @@
-import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Asset } from 'expo-asset';
 import * as FileSystem from 'expo-file-system/legacy';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { WebView } from 'react-native-webview';
+import Animated, { FadeIn, FadeOut, useSharedValue } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 
+import { Action, colors, Control, Icon, Loader, shadow } from '@/components/campus-ui';
 import { TourMiniMap } from '@/components/tour-mini-map';
 import { useCampus } from '@/data/campus';
 
 const BUNDLED_VIEWER = require('@/assets/viewer/index.html');
+const origins = ['*'];
+
+// Only the viewer code is packaged. The WebView owns all remote panorama requests.
+let shell: Promise<string> | undefined;
+function readShell() {
+  shell ??= Asset.fromModule(BUNDLED_VIEWER).downloadAsync().then((asset) => {
+    if (!asset.localUri) throw new Error('Viewer shell unavailable');
+    return FileSystem.readAsStringAsync(asset.localUri);
+  }).catch((error) => {
+    shell = undefined;
+    throw error;
+  });
+  return shell;
+}
 
 export default function TourScreen() {
   const { node } = useLocalSearchParams<{ node?: string }>();
   const nodes = useCampus((s) => s.nodes);
+  const startNodeId = nodes.find((spot) => spot.id === node)?.id ?? nodes[0]?.id;
+  return <TourSession key={startNodeId} startNodeId={startNodeId} />;
+}
+
+function TourSession({ startNodeId }: { startNodeId: string }) {
+  const insets = useSafeAreaInsets();
+  const nodes = useCampus((s) => s.nodes);
   const activeNodeId = useCampus((s) => s.activeNodeId);
   const setActiveNodeId = useCampus((s) => s.setActiveNodeId);
-  const [webViewKey, setWebViewKey] = useState(0);
-  const [viewerHtml, setViewerHtml] = useState<string | null>(null);
-  const [loadError, setLoadError] = useState(false);
-  const [loadErrorMessage, setLoadErrorMessage] = useState('Check your connection and try again.');
+  const webView = useRef<WebView<unknown>>(null);
+  const heading = useSharedValue(0);
+  const [attempt, setAttempt] = useState(0);
+  const [html, setHtml] = useState<string>();
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState<'viewer' | 'panorama' | null>(null);
 
-  const startNodeId = nodes.some((spot) => spot.id === node) ? node! : nodes[0]?.id;
-  // A new tour starts at the selected spot, not the previous tour's last stop.
   useLayoutEffect(() => {
     if (startNodeId) setActiveNodeId(startNodeId);
   }, [startNodeId, setActiveNodeId]);
 
   const spot = nodes.find((candidate) => candidate.id === (activeNodeId ?? startNodeId));
-  const injectedStartNode = useMemo(
-    () => `window.__CAMPUS_START_NODE__ = ${JSON.stringify(startNodeId ?? '')}; true;`,
-    [startNodeId],
-  );
-  const viewerDocument = useMemo(() => {
-    if (!viewerHtml) return null;
-    const bootstrap = `<script>${injectedStartNode}</script>`;
-    return viewerHtml.replace('<head>', `<head>${bootstrap}`);
-  }, [viewerHtml, injectedStartNode]);
+  // Don't rebuild the HTML or change source when the bridge reports movement.
+  const source = useMemo(() => {
+    if (!html) return null;
+    const bootstrap = `<script>window.__CAMPUS_START_NODE__=${JSON.stringify(startNodeId)};</script>`;
+    return { html: html.replace('<head>', '<head>' + bootstrap), baseUrl: 'http://localhost:5173/' };
+  }, [html, startNodeId]);
 
   useEffect(() => {
     let mounted = true;
-    Asset.fromModule(BUNDLED_VIEWER)
-      .downloadAsync()
-      .then((asset) => {
-        if (!asset.localUri) throw new Error('Bundled viewer has no local file URI.');
-        return FileSystem.readAsStringAsync(asset.localUri);
-      })
-      .then((html) => {
-        if (mounted) setViewerHtml(html);
-      })
-      .catch((error) => {
-        console.warn('Bundled 360 viewer failed to prepare:', error);
-        if (mounted) setLoadError(true);
-      });
-    return () => {
-      mounted = false;
-    };
-  }, []);
+    readShell().then((document) => {
+      if (mounted) setHtml(document);
+    }).catch(() => {
+      if (mounted) setError('viewer');
+    });
+    return () => { mounted = false; };
+  }, [attempt]);
 
-  const handleViewerMessage = useCallback(
-    (message: { nativeEvent: { data: string } }) => {
-      try {
-        const event = JSON.parse(message.nativeEvent.data) as {
-          type?: string;
-          nodeId?: string;
-          message?: string;
-        };
-        if (event.type === 'viewer-error') {
-          console.warn('Bundled 360 viewer error:', event.message);
-          setLoadErrorMessage(event.message || 'The bundled viewer could not render.');
-          setLoadError(true);
-          return;
-        }
-        if (event.type !== 'node-changed' || !event.nodeId) return;
-        if (nodes.some((candidate) => candidate.id === event.nodeId)) {
-          setActiveNodeId(event.nodeId);
-        }
-      } catch {
-        // Ignore messages that are not part of the viewer bridge protocol.
+  const handleMessage = useCallback(({ nativeEvent }: WebViewMessageEvent) => {
+    try {
+      const event = JSON.parse(nativeEvent.data);
+      if (event.type === 'heading' && Number.isFinite(event.degrees)) {
+        // Keep camera motion off React's render path.
+        heading.set(event.degrees);
+      } else if (event.type === 'node-changed' && nodes.some((n) => n.id === event.nodeId)) {
+        setActiveNodeId(event.nodeId);
+        setError(null);
+        setReady(true);
+      } else if (event.type === 'panorama-error' || event.type === 'viewer-error') {
+        setError(event.type === 'panorama-error' ? 'panorama' : 'viewer');
       }
-    },
-    [nodes, setActiveNodeId],
-  );
+    } catch {
+      // Ignore messages outside the viewer protocol.
+    }
+  }, [heading, nodes, setActiveNodeId]);
+
+  function retry() {
+    setError(null);
+    if (error === 'panorama' && webView.current) {
+      webView.current.injectJavaScript('window.campusTour.retry(); true;');
+    } else {
+      setReady(false);
+      setAttempt((value) => value + 1);
+    }
+  }
 
   return (
-    <GestureHandlerRootView style={styles.container}>
-      <Stack.Screen options={{ title: spot?.name ?? 'Tour' }} />
-      {!loadError && viewerDocument ? (
-        <WebView
-          key={webViewKey}
-          source={{ html: viewerDocument, baseUrl: 'http://localhost:5173/' }}
-          originWhitelist={['*']}
-          javaScriptEnabled
-          domStorageEnabled
-          onMessage={handleViewerMessage}
-          onLoad={() => {
-            setLoadError(false);
-            setLoadErrorMessage('Check your connection and try again.');
-          }}
-          onError={({ nativeEvent }) => {
-            console.warn('360 viewer failed to load:', nativeEvent.description, 'bundled viewer');
-            setLoadErrorMessage(nativeEvent.description || 'Unable to reach the 360 viewer.');
-            setLoadError(true);
-          }}
-          onHttpError={({ nativeEvent }) => {
-            console.warn('360 viewer HTTP error:', nativeEvent.statusCode, 'bundled viewer');
-            setLoadErrorMessage(`Viewer returned HTTP ${nativeEvent.statusCode}.`);
-            setLoadError(true);
-          }}
-          startInLoadingState
-          renderLoading={() => (
-            <View style={styles.loading}>
-              <ActivityIndicator color="#2563EB" />
-              <Text style={styles.loadingText}>Loading 360 view…</Text>
-            </View>
-          )}
-          allowsFullscreenVideo
-          cacheEnabled
-          cacheMode="LOAD_DEFAULT"
-          style={styles.webView}
-        />
-      ) : !loadError ? (
-        <View style={styles.loading}>
-          <ActivityIndicator color="#2563EB" />
-          <Text style={styles.loadingText}>Preparing 360 view…</Text>
-        </View>
-      ) : (
-        <View style={styles.errorState}>
-          <Text style={styles.errorTitle}>Couldn’t load the 360 view</Text>
-          <Text style={styles.errorMessage}>{loadErrorMessage}</Text>
-          <View style={styles.actions}>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                setLoadError(false);
-                setWebViewKey((key) => key + 1);
-              }}
-              style={styles.primaryButton}>
-              <Text style={styles.primaryButtonText}>Retry</Text>
-            </Pressable>
-            <Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.secondaryButton}>
-              <Text style={styles.secondaryButtonText}>Back</Text>
-            </Pressable>
-          </View>
+    <GestureHandlerRootView style={styles.screen}>
+      {source && (
+        <WebView<unknown> ref={webView} key={attempt} source={source} originWhitelist={origins}
+          onMessage={handleMessage} onError={() => setError('viewer')}
+          onHttpError={() => setError('viewer')}
+          onRenderProcessGone={() => setError('viewer')}
+          onContentProcessDidTerminate={() => setError('viewer')}
+          cacheEnabled cacheMode="LOAD_DEFAULT" javaScriptEnabled domStorageEnabled
+          allowsFullscreenVideo style={styles.screen} />
+      )}
+      {!ready && !error && (
+        <Animated.View exiting={FadeOut.duration(320)} style={styles.cover}>
+          <Loader label="Opening 360° view…" />
+        </Animated.View>
+      )}
+      {error && (
+        <View style={styles.error}>
+          <Text style={styles.title}>Couldn’t open this view</Text>
+          <Text style={styles.message}>Check your connection and try again.</Text>
+          <Action label="Try again" icon="retry" onPress={retry} />
         </View>
       )}
-      {spot && !loadError && <TourMiniMap spot={spot} />}
+      <Pressable accessibilityRole="button" accessibilityLabel="Back to campus map"
+        onPress={() => router.dismissTo('/')}
+        style={({ pressed }) => [styles.back, { top: insets.top + 12, opacity: pressed ? 0.7 : 1 }]}>
+        <Icon name="back" color={colors.paper} size={19} />
+        <Text style={styles.backLabel}>Map</Text>
+      </Pressable>
+      {spot && ready && !error && (
+        <>
+          <TourMiniMap spot={spot} heading={heading} />
+          <Animated.View entering={FadeIn.duration(240)} style={[styles.bar, { bottom: insets.bottom + 14 }]}>
+            <View style={styles.caption}>
+              <Text style={styles.kicker}>360° TOUR</Text>
+              <Text style={styles.title} numberOfLines={2} accessibilityLiveRegion="polite">{spot.name}</Text>
+            </View>
+            <Control dark label="Face north" icon="direction"
+              onPress={() => webView.current?.injectJavaScript('window.campusTour.north(); true;')} />
+            {spot.links.length > 0 && (
+              <View style={styles.route}>
+                <Control dark label="Face next path" icon="route"
+                  onPress={() => webView.current?.injectJavaScript('window.campusTour.facePath(); true;')} />
+              </View>
+            )}
+          </Animated.View>
+        </>
+      )}
     </GestureHandlerRootView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#000' },
-  webView: { flex: 1, backgroundColor: '#000' },
-  loading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: '#fff' },
-  loadingText: { color: '#374151', fontSize: 15 },
-  errorState: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: '#fff' },
-  errorTitle: { color: '#111827', fontSize: 20, fontWeight: '700', textAlign: 'center' },
-  errorMessage: { color: '#6B7280', fontSize: 15, marginTop: 8, textAlign: 'center' },
-  actions: { flexDirection: 'row', gap: 12, marginTop: 24 },
-  primaryButton: { backgroundColor: '#2563EB', borderRadius: 10, paddingHorizontal: 22, paddingVertical: 12 },
-  primaryButtonText: { color: '#fff', fontWeight: '700' },
-  secondaryButton: { borderColor: '#D1D5DB', borderWidth: 1, borderRadius: 10, paddingHorizontal: 22, paddingVertical: 12 },
-  secondaryButtonText: { color: '#374151', fontWeight: '700' },
+  screen: { flex: 1, backgroundColor: colors.ink },
+  cover: { ...StyleSheet.absoluteFill, backgroundColor: colors.ink },
+  error: { ...StyleSheet.absoluteFill, backgroundColor: colors.ink, justifyContent: 'center', alignItems: 'center', gap: 16, padding: 24 },
+  message: { color: colors.mist, textAlign: 'center', marginBottom: 8 },
+  back: { position: 'absolute', left: 14, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.glass, borderRadius: 25, paddingHorizontal: 16, minHeight: 46, boxShadow: shadow },
+  backLabel: { color: colors.paper, fontWeight: '700', fontSize: 15 },
+  bar: { position: 'absolute', alignSelf: 'center', width: '92%', maxWidth: 500, backgroundColor: colors.glass, borderRadius: 23, padding: 14, paddingLeft: 20, flexDirection: 'row', alignItems: 'center', boxShadow: shadow },
+  caption: { flex: 1, gap: 4 },
+  kicker: { fontSize: 10, fontWeight: '800', letterSpacing: 1.5, color: colors.mint },
+  title: { fontSize: 18, fontWeight: '700', color: colors.paper, letterSpacing: -0.3 },
+  route: { backgroundColor: '#19554F', borderRadius: 16 },
 });
